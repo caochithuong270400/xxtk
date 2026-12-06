@@ -95,6 +95,61 @@ const Ant = (() => {
     ctx.globalAlpha = 1;
   }
 
+  /* ---------- Nền mặt đất phủ kín (vẽ sẵn một lần vào canvas phụ) ---------- */
+  function groundBg(W, H, ground, dpr) {
+    const cv = document.createElement('canvas');
+    cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+    const c = cv.getContext('2d');
+    c.scale(dpr, dpr);
+    // mặt đất trải ra xa: phía xa sáng & mờ, gần thì đậm
+    const g = c.createLinearGradient(0, 0, 0, ground);
+    g.addColorStop(0, '#d9bf98'); g.addColorStop(0.45, '#c09468'); g.addColorStop(1, '#9a6b47');
+    c.fillStyle = g; c.fillRect(0, 0, W, ground);
+    // vệt đất loang (phối cảnh: càng gần càng to)
+    for (let i = 0; i < W / 14; i++) {
+      const p = Math.random() ** 0.8, y = p * ground, k = 0.3 + p;
+      c.fillStyle = Math.random() < 0.5 ? 'rgba(120,80,50,.13)' : 'rgba(255,240,215,.12)';
+      c.beginPath(); c.ellipse(Math.random() * W, y, (20 + Math.random() * 50) * k, (3 + Math.random() * 6) * k, 0, 0, Math.PI * 2); c.fill();
+    }
+    // đá sỏi
+    for (let i = 0; i < W / 9; i++) {
+      const p = Math.random(), y = 4 + p * (ground - 6), r = (0.6 + Math.random() * 1.8) * (0.4 + p * 1.4), x = Math.random() * W;
+      c.fillStyle = ['#7d5a40', '#8f6a4c', '#6b4b35', '#a88462'][i % 4];
+      c.beginPath(); c.ellipse(x, y, r * 1.4, r, 0, 0, Math.PI * 2); c.fill();
+      c.fillStyle = 'rgba(255,245,225,.35)';
+      c.beginPath(); c.ellipse(x - r * 0.4, y - r * 0.35, r * 0.5, r * 0.3, 0, 0, Math.PI * 2); c.fill();
+    }
+    // vài viên đá lớn & khóm cỏ
+    const tuft = (x, y, k) => {
+      c.strokeStyle = '#6f8f3a'; c.lineWidth = 1.3 * k; c.lineCap = 'round';
+      for (let j = -2; j <= 2; j++) {
+        c.beginPath(); c.moveTo(x + j * 2 * k, y);
+        c.quadraticCurveTo(x + j * 3 * k, y - 6 * k, x + j * 5 * k, y - (8 + Math.random() * 4) * k); c.stroke();
+      }
+    };
+    for (let i = 0; i < W / 70; i++) {
+      const p = 0.25 + Math.random() * 0.75, y = p * ground, k = 0.5 + p;
+      if (Math.random() < 0.55) tuft(Math.random() * W, y, k);
+      else {
+        const x = Math.random() * W, r = (4 + Math.random() * 5) * k;
+        c.fillStyle = '#8a7462'; c.beginPath(); c.ellipse(x, y, r * 1.5, r, 0, Math.PI, 0); c.fill();
+        c.fillStyle = 'rgba(255,255,255,.18)'; c.beginPath(); c.ellipse(x - r * 0.4, y - r * 0.5, r * 0.6, r * 0.3, 0, 0, Math.PI * 2); c.fill();
+      }
+    }
+    // làn sương nhẹ phía xa cho có chiều sâu
+    const haze = c.createLinearGradient(0, 0, 0, ground * 0.4);
+    haze.addColorStop(0, 'rgba(255,248,235,.55)'); haze.addColorStop(1, 'rgba(255,248,235,0)');
+    c.fillStyle = haze; c.fillRect(0, 0, W, ground * 0.4);
+    // mép đất phía trước (mặt cắt)
+    c.fillStyle = '#5b4336'; c.fillRect(0, ground, W, H - ground);
+    c.fillStyle = '#7a5a45'; c.fillRect(0, ground, W, 4);
+    c.fillStyle = '#4a372c';
+    for (let i = 0; i < W / 22; i++) {
+      c.beginPath(); c.arc(Math.random() * W, ground + 5 + Math.random() * (H - ground - 6), 1.5 + Math.random() * 3, 0, Math.PI * 2); c.fill();
+    }
+    return { cv, w: W, h: H, dpr };
+  }
+
   /* ---------- Vòng lặp chung cho mọi cảnh ---------- */
   const scenes = new Set();
   let last = 0, running = false;
@@ -157,9 +212,7 @@ const Ant = (() => {
       const W = st.w, H = st.h, ground = H - 24;
       const s = Math.min(0.2, (ground - 6) / FEET_Y);
       const half = 0.3 * FRAME_W * s;
-      if (!st.pebbles || st.pebbles.w !== W) {
-        st.pebbles = { w: W, list: Array.from({ length: Math.round(W / 22) }, () => [Math.random() * W, ground + 5 + Math.random() * 16, 1.5 + Math.random() * 3]) };
-      }
+      if (!st.bg || st.bg.w !== W || st.bg.h !== H || st.bg.dpr !== st.dpr) st.bg = groundBg(W, H, ground, st.dpr);
 
       // --- hành vi ---
       if (st.mode === 'walk') {
@@ -195,13 +248,7 @@ const Ant = (() => {
       if (st.tipT > 7) { st.tipT = 0; st.tipI++; setTip(); }
 
       // --- vẽ ---
-      const g = ctx.createLinearGradient(0, 0, 0, H);
-      g.addColorStop(0, '#eef2ff'); g.addColorStop(1, '#e0e7ff');
-      ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
-      ctx.fillStyle = '#5b4336'; ctx.fillRect(0, ground, W, H - ground);
-      ctx.fillStyle = '#7a5a45'; ctx.fillRect(0, ground, W, 4);
-      ctx.fillStyle = '#4a372c';
-      st.pebbles.list.forEach(([x, y, r]) => { ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill(); });
+      ctx.drawImage(st.bg.cv, 0, 0, W, H);
       ctx.fillStyle = 'rgba(0,0,0,.25)';
       ctx.beginPath(); ctx.ellipse(st.x, ground, 190 * s, 22 * s, 0, 0, Math.PI * 2); ctx.fill();
       anim.draw(ctx, st.x, ground, s, st.facing < 0);
