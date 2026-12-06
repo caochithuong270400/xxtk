@@ -36,6 +36,7 @@ const LESSONS = [
   <p>Một <b>hoán vị của n phần tử</b> là một cách sắp xếp n phần tử đó theo một thứ tự nhất định (chỉnh hợp chập n của n).</p>
   <div class="formula">P<sub>n</sub> = n! = 1 · 2 · 3 · … · n &nbsp;&nbsp; (quy ước 0! = 1)</div>
   <div class="example"><b>Ví dụ.</b> Số cách xếp 5 cuốn sách khác nhau lên một giá: P₅ = 5! = 120.</div>
+  <div class="perm-anim" data-n="5"></div>
 
   <h3>1.5 Chỉnh hợp lặp</h3>
   <p>Một <b>chỉnh hợp lặp chập k của n phần tử</b> là một bộ có thứ tự gồm k phần tử lấy từ n phần tử, các phần tử <i>có thể lặp lại</i>.</p>
@@ -513,3 +514,22 @@ const LESSONS = [
   ],
 },
 ];
+
+/* Lời thoại của kiến linh vật cho từng bài */
+const ANT_TIPS = {
+  'c1-1': ['Có quan tâm <b>thứ tự</b> không? Có → chỉnh hợp, không → tổ hợp!', 'Làm theo <b>từng bước liên tiếp</b> → nhân; chia <b>trường hợp</b> → cộng.', 'Thử đổi n, k trong máy tính bên dưới và xem kiến xếp hàng nhé 🐜'],
+  'c1-2': ['A + B: <b>ít nhất một</b> xảy ra. AB: <b>cả hai</b> cùng xảy ra.', 'Đối lập thì xung khắc, nhưng xung khắc <b>chưa chắc</b> đối lập!', 'De Morgan: phủ định của tổng là tích các phủ định.'],
+  'c1-3': ['P(A) = số kết quả thuận lợi / số kết quả đồng khả năng.', 'Tung càng nhiều lần, tần suất càng gần xác suất — thử bấm +10000!', 'Xác suất hình học = tỉ số độ đo (độ dài, diện tích…).'],
+  'c1-4': ['Gặp "ít nhất một" → nghĩ ngay tới biến cố đối lập: 1 − P(không có cái nào).', 'Biết kết quả, hỏi nguyên nhân → dùng công thức <b>Bayes</b>!', 'Bernoulli: n phép thử độc lập, cùng xác suất p.'],
+  'c1-bt': ['Đào hết đáp án chương 1 nào! Tự giải trước rồi mới bấm "Xem đáp án" nhé.', 'Nhớ kiểm tra: các giả thiết đã lập thành nhóm đầy đủ chưa?'],
+  'c2-1': ['Rời rạc → bảng phân phối. Liên tục → hàm mật độ f(x).', 'F(x) = P(X &lt; x): luôn không giảm, từ 0 lên 1.', 'Với BNN liên tục: P(X = a) = 0!'],
+  'c2-2': ['E(X) là "trọng tâm" của phân phối.', 'V(X) = E(X²) − [E(X)]² — tính E(X²) trước cho nhanh.', 'V(aX + b) = a²V(X): hằng số b không làm thay đổi độ phân tán.'],
+  'c2-3': ['Trung bình của nhiều lần thử sẽ tiến về μ — đó là luật số lớn!', 'Chebyshev đúng với <b>mọi</b> phân phối nên cận khá "thô".'],
+  'c2-4': ['Chuẩn hóa Z = (X − μ)/σ rồi tra bảng Φ.', 'Quy tắc 3σ: gần như chắc chắn X nằm trong (μ − 3σ; μ + 3σ).', 'Nhập α để kiến tính giá trị tới hạn thay cho tra bảng 📖'],
+  'c2-5': ['n lớn, p nhỏ → xấp xỉ Poisson với λ = np.', 'Lấy <b>không hoàn lại</b> → siêu bội; có hoàn lại → nhị thức.', 'Poisson đặc biệt: E(X) = V(X) = λ.'],
+  'c2-bt': ['Thử thách chương 2! Đào được bao nhiêu đáp án rồi?', 'Đọc kỹ đề: rời rạc hay liên tục, có hoàn lại hay không?'],
+};
+const ANT_SYMBOLS = {
+  1: ['n!', 'C', 'A', 'P(A)', 'Ω', '∅', '?', '🎲'],
+  2: ['E(X)', 'σ', 'V(X)', 'f(x)', 'μ', 'λ', 'χ²', 'Φ'],
+};

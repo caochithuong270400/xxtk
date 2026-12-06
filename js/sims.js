@@ -57,8 +57,10 @@ const Sims = (() => {
           <option value="R">Chỉnh hợp lặp chập k (có thứ tự, được lặp)</option>
           <option value="P">Hoán vị n phần tử</option>
         </select>
+        <label><input type="checkbox" class="cant" checked> Hiển thị bằng kiến 🐜</label>
         <span class="muted cinfo"></span>
       </div>
+      <div class="ant-legend"></div>
       <div class="enum"></div>`;
     const upd = () => {
       const n = Math.max(0, Math.min(200, Math.floor(num($(el, '.cn').value))));
@@ -76,9 +78,17 @@ const Sims = (() => {
       else if (k > n && t !== 'R') msg = 'k > n nên không có bộ nào';
       else if (n > 6 || k > 4) msg = 'Chỉ liệt kê khi n ≤ 6 và k ≤ 4';
       else items = t === 'C' ? combos(arr, k) : arrange(arr, k, t === 'R');
-      const MAX = 400;
+      const MAX = $(el, '.cant').checked ? 240 : 400;
       $(el, '.cinfo').textContent = items ? `→ có ${items.length} bộ${items.length > MAX ? ` (hiển thị ${MAX} bộ đầu)` : ''}` : msg;
+      const useAnt = $(el, '.cant').checked && typeof Ant !== 'undefined';
+      const icon = ch => Ant.sprite('variant', 'abcdef'.indexOf(ch), 26);
+      $(el, '.ant-legend').innerHTML = useAnt && n <= 6
+        ? arr.map((ch, i) => `<span>${Ant.sprite('variant', i, 24)} ${ch} = ${Ant.VARIANTS[i].name}</span>`).join('') : '';
       $(el, '.enum').innerHTML = items ? items.slice(0, MAX).map(s => {
+        if (useAnt && n <= 6) {
+          const ic = s.split('').map(icon).join('');
+          return `<span class="ants">${t === 'C' ? '{' + ic + '}' : ic || '∅'}</span>`;
+        }
         const inner = s.split('').join(', ');
         return `<span>${t === 'C' ? '{' + inner + '}' : '(' + inner + ')'}</span>`;
       }).join('') : '';
